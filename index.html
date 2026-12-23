@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#6d4a34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Jay Day</title>
+<meta name="claude:search" content="A cozy isometric life, farm and tycoon game in English and Arabic. Renovate and furnish a house, grow crops, raise animals, cook, run town shops and hire staff. Resembles farming and home-makeover simulation games.">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<header id="hud">
+  <div class="pill" id="h-money"></div>
+  <div class="pill" id="h-level" data-a="openPanel" data-v="stats"></div>
+  <div class="pill time" id="h-time"></div>
+  <button class="pill gear" data-a="openPanel" data-v="settings" aria-label="Settings">⚙️</button>
+  <button id="h-quest" data-a="openPanel" data-v="quests"></button>
+</header>
+<div id="fabs">
+  <button data-a="openPanel" data-v="map" aria-label="Map">🗺️</button>
+  <button id="f-home" aria-label="House">🏠</button>
+</div>
+<div id="toasts"></div>
+<div id="bottom">
+  <div id="dialog" hidden></div>
+  <div id="designbar" hidden></div>
+  <div id="context" hidden></div>
+  <nav>
+    <button data-a="openPanel" data-v="bag"><span>🎒</span><small data-en="Bag" data-ar="المخزن">Bag</small></button>
+    <button data-a="openPanel" data-v="farm"><span>🌱</span><small data-en="Farm" data-ar="المزرعة">Farm</small></button>
+    <button data-a="openPanel" data-v="cook"><span>🍳</span><small data-en="Cook" data-ar="الطبخ">Cook</small><i id="c-badge"></i></button>
+    <button data-a="openPanel" data-v="shop"><span>🛒</span><small data-en="Shop" data-ar="التسوق">Shop</small></button>
+    <button data-a="openPanel" data-v="business"><span>🏪</span><small data-en="Business" data-ar="المشاريع">Business</small></button>
+    <button data-a="openPanel" data-v="quests"><span>📜</span><small data-en="Tasks" data-ar="المهام">Tasks</small><i id="n-badge"></i></button>
+    <button data-a="openPanel" data-v="menu"><span>☰</span><small data-en="More" data-ar="المزيد">More</small></button>
+  </nav>
+</div>
+
+<div id="sheet" hidden>
+  <section>
+    <div class="head"><h2 id="sheet-title"></h2><button data-a="close" aria-label="Close">✕</button></div>
+    <div id="sheet-body"></div>
+  </section>
+</div>
+<div id="modal" hidden><div class="box"></div></div>
+<div id="fade"></div>
+
+<div id="title">
+  <div class="logo">
+    <div class="roof">🏡</div>
+    <h1 data-en="Jay Day" data-ar="جاي داي">Jay Day</h1>
+    <p data-en="One old house. One small field. An empire ahead." data-ar="بيت قديم وأرض صغيرة، وقدامك إمبراطورية.">One old house. One small field. An empire ahead.</p>
+    <button class="btn" id="btn-continue" data-en="Continue" data-ar="أكمل اللعب">Continue</button>
+    <button class="btn alt" id="btn-new" data-en="New game" data-ar="لعبة جديدة">New game</button>
+    <button class="btn ghost" id="btn-lang" data-en="العربية" data-ar="English">العربية</button>
+  </div>
+</div>
+
+<script src="js/core/core.js"></script>
+<script src="js/data/data.js"></script>
+<script src="js/art/iso.js"></script>
+<script src="js/art/models.js"></script>
+<script src="js/art/actors.js"></script>
+<script src="js/systems/state.js"></script>
+<script src="js/systems/farm.js"></script>
+<script src="js/systems/home.js"></script>
+<script src="js/systems/biz.js"></script>
+<script src="js/systems/time.js"></script>
+<script src="js/scenes/hero.js"></script>
+<script src="js/scenes/world.js"></script>
+<script src="js/scenes/interior.js"></script>
+<script src="js/ui/ui.js"></script>
+<script src="js/ui/panels.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
