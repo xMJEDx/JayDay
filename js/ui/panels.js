@@ -55,10 +55,10 @@ P.shop = {
       const lv = Math.max(f.level, D.STYLES[style].level), lock = G.S.level < lv, have = G.S.home.store.filter((p) => p.id === id).length;
       return `<div class="tile ${lock ? 'locked' : ''}"><img src="${U.thumb(id, style)}" alt=""><b>${N(f.n)}</b><small>${f.size[0]}×${f.size[1]}${have ? ` · 📦${have}` : ''}</small>${btn(lock ? need(lv) : `${G.fmt(G.sys.home.price(id, style))} 🪙`, 'buyF', `${id}|${style}`, { off: lock })}</div>`;
     }).join('');
-    return `${t}<div class="chiprow">${styles}</div><div class="chiprow">${cats}</div><div class="grid">${items}</div><p class="empty">${tr('Bought pieces wait in storage. Enter the house and tap Design to place them.', 'القطع تنحفظ في المخزن. ادخل البيت واضغط «تأثيث» عشان ترتبها.')}</p>`;
+    return `${t}<div class="chiprow">${styles}</div><div class="chiprow">${cats}</div><div class="grid">${items}</div><p class="empty">${tr('Bought pieces wait in storage. Tap Decorate to place them.', 'القطع تنحفظ في المخزن. اضغط «تأثيث» عشان ترتبها في البيت.')}</p>`;
   },
 };
-A.buyF = (v) => { const [id, s] = v.split('|'); if (G.sys.home.buy(id, s)) { U.toast(tr('Added to furniture storage 📦', 'انضافت لمخزن الأثاث 📦'), 'good'); U.designBar(); } };
+A.buyF = (v) => { const [id, s] = v.split('|'); if (G.sys.home.buy(id, s)) { U.toast(tr('Added to furniture storage 📦', 'انضافت لمخزن الأثاث 📦'), 'good'); U.tray(); } };
 A.vehicle = (v) => G.sys.bank.vehicle(v);
 
 /* ---------- farm ---------- */
@@ -72,7 +72,7 @@ P.farm = {
   render() {
     const plots = Object.values(G.S.farm.plots), planted = plots.filter((p) => p.c);
     const t = U.tabs('farm', [['work', tr('Work', 'الشغل')], ['seeds', tr('Seeds', 'البذور')], ['land', tr('Land', 'الأرض')]]);
-    if (U.tab.farm === 'seeds') return t + `<div class="summary">${btn(G.S.farm.premium ? tr('Premium seeds ON (2× price, better quality)', 'البذور الممتازة شغالة (ضعف السعر وجودة أعلى)') : tr('Use premium seeds', 'استخدم بذور ممتازة'), 'premium', '', { cls: 'small ' + (G.S.farm.premium ? '' : 'ghost'), off: G.S.level < 4 })}${G.S.level < 4 ? need(4) : ''}</div>` + seedGrid();
+    if (U.tab.farm === 'seeds') return t + `<h3>${tr('Seed pouch', 'مخزن البذور')}</h3>` + Object.entries(D.CROPS).map(([id, c]) => card(D.ITEMS[id].icon, `${N(D.ITEMS[id].n)} ×${F.seeds(id)}`, G.S.level < c.level ? need(c.level) : `${coin(c.seed)} ${tr('each', 'للحبة')} · ${c.hours}${tr('h', 'س')} · ${tr('sells', 'تنباع')} ${D.ITEMS[id].price * c.yield}`, btn('+5', 'seedPack', id, { off: G.S.level < c.level }), G.S.level < c.level ? 'locked' : '')).join('') + `<div class="summary">${btn(G.S.farm.premium ? tr('Premium seeds ON (2× price, better quality)', 'البذور الممتازة شغالة (ضعف السعر وجودة أعلى)') : tr('Use premium seeds', 'استخدم بذور ممتازة'), 'premium', '', { cls: 'small ' + (G.S.farm.premium ? '' : 'ghost'), off: G.S.level < 4 })}${G.S.level < 4 ? need(4) : ''}</div>` + seedGrid();
     if (U.tab.farm === 'land') return t + D.PARCELS.map((p, i) => {
       const own = G.S.farm.parcels.includes(i), lock = G.S.level < p.level;
       return card(own ? '🌾' : '🔒', `${tr('Field', 'أرض')} ${i + 1} · ${p.rect[2]}×${p.rect[3]}`, own ? tr('Yours', 'ملكك') : lock ? need(p.level) : coin(p.cost), own ? '' : btn(tr('Buy', 'اشترِ'), 'parcel', i, { off: lock }));
@@ -82,12 +82,13 @@ P.farm = {
       <div class="bigbtns">${btn(`🌱 ${tr('Plant all', 'ازرع الكل')}`, 'bulk', 'plant')}${btn(`💧 ${tr('Water all', 'اسقِ الكل')}`, 'bulk', 'water')}${btn(`🧺 ${tr('Harvest all', 'احصد الكل')}`, 'bulk', 'harvest')}${btn(`⛏️ ${tr('Clear land', 'نظّف الأرض')}`, 'bulk', 'clear')}${btn(`🏡 ${tr('Greenhouse', 'البيت المحمي')}`, 'openPanel', 'greenhouse', { cls: 'ghost' })}${btn(`🚶 ${tr('Go to farm', 'روح للمزرعة')}`, 'gofarm', '', { cls: 'ghost' })}</div>`;
   },
 };
-A.seed = (v) => { G.S.farm.seed = v; U.tool = 'smart'; };
+A.seed = (v) => { G.S.farm.seed = v; };
+A.seedPack = (v) => F.buySeeds(v, 5);
 A.premium = () => { G.S.farm.premium = !G.S.farm.premium; };
 A.parcel = (v) => F.buyParcel(+v);
-const toWorld = () => { if (G.S.player.scene === 'room') U.leaveHouse(); };
+const toWorld = () => { if (G.S.player.scene !== 'world') G.scene.goWorld(true); };
 A.bulk = (v) => { U.close(); toWorld(); G.scene.world.bulk(v); };
-A.gofarm = () => { U.close(); toWorld(); G.scene.hero.task({ x: 10.5, y: 12.5 }, true); };
+A.gofarm = () => { U.close(); toWorld(); G.scene.focusFarm(); };
 P.land = {
   title: ['New land', 'أرض جديدة'],
   render(i) {
@@ -155,7 +156,7 @@ P.home = {
     const S = G.S, t = U.tabs('home', [['rooms', tr('Rooms', 'الغرف')], ['paint', tr('Walls & floor', 'جدران وأرض')], ['store', tr('Storage', 'المخزن')]]);
     const head = `<div class="summary"><span>🏠 ${tr('Comfort', 'الراحة')} ${G.sys.home.comfort()}</span><small>${tr('More comfort = daily bonus XP', 'راحة أكثر = خبرة يومية زيادة')}</small></div>${t}`;
     if (U.tab.home === 'paint') {
-      const id = S.player.scene === 'room' ? S.player.room : (U.tab.proom ||= 'living'), rm = S.home.rooms[id];
+      const id = (U.tab.proom ||= S.player.room), rm = S.home.rooms[id];
       const pick = `<div class="chiprow">${Object.entries(D.ROOMS).filter(([k]) => S.home.rooms[k].owned).map(([k, r]) => `<button class="chip ${k === id ? 'on' : ''}" data-a="paintRoom" data-v="${k}">${N(r.n)}</button>`).join('')}</div>`;
       const sw = (list, kind) => `<div class="grid">${list.map((w, i) => `<button class="tile swatch ${rm[kind] === i ? 'on' : ''}" data-a="paint" data-v="${id}|${kind}|${i}"><span style="background:linear-gradient(135deg,${w.c} 50%,${w.c2} 50%)"></span><b>${N(w.n)}</b><small>${w.cost ? G.fmt(w.cost) + ' 🪙' : tr('Free', 'مجاني')}</small></button>`).join('')}</div>`;
       return head + pick + `<h3>${tr('Walls', 'الجدران')}</h3>${sw(D.WALLS, 'wall')}<h3>${tr('Floor', 'الأرضية')}</h3>${sw(D.FLOORS, 'floor')}`;
@@ -164,15 +165,15 @@ P.home = {
     return head + Object.entries(D.ROOMS).map(([id, r]) => {
       const rm = S.home.rooms[id], lock = !rm.owned && S.level < r.level;
       const sub = rm.owned ? (rm.reno ? tr('Ready', 'جاهزة') : tr('Old and worn', 'قديمة ومتهالكة')) + ` · ${rm.items.length} ${tr('pieces', 'قطع')}` : lock ? need(r.level) : coin(r.cost);
-      const acts = !rm.owned ? btn(tr('Add room', 'أضفها'), 'addRoom', id, { off: lock }) : (rm.reno ? '' : btn(`🔨 ${G.fmt(r.cost)}`, 'reno', id)) + btn(tr('Enter', 'ادخل'), 'enter', id, { cls: 'ghost' });
+      const acts = !rm.owned ? btn(tr('Add room', 'أضفها'), 'addRoom', id, { off: lock }) : (rm.reno ? '' : btn(`🔨 ${G.fmt(r.cost)}`, 'reno', id)) + btn(tr('Show', 'اعرض'), 'enter', id, { cls: 'ghost' });
       return card(rm.owned ? (rm.reno ? '🏠' : '🏚️') : '➕', N(r.n), sub, acts);
     }).join('') + card('👨‍🍳', tr('Professional kitchen', 'المطبخ الاحترافي'), S.home.pro ? tr('Installed: 40% faster, new recipes', 'تم: أسرع 40% ووصفات جديدة') : S.level < 5 ? need(5) : coin(3500), S.home.pro ? '' : btn(tr('Upgrade', 'طوّر'), 'pro', '', { off: S.level < 5 }));
   },
 };
-A.paintRoom = (v) => { U.tab.proom = v; if (G.S.player.scene === 'room') G.scene.room.enter(v); };
+A.paintRoom = (v) => { U.tab.proom = v; };
 A.paint = (v) => { const [r, k, i] = v.split('|'); G.sys.home.paint(r, k, +i); };
 A.addRoom = (v) => G.sys.home.buyRoom(v);
-A.enter = (v) => U.enterHouse(v);
+A.enter = (v) => { U.close(); toWorld(); G.scene.focusRoom(v); };
 A.sellStored = (v) => G.sys.home.sell(null, +v);
 
 /* ---------- businesses ---------- */
@@ -217,7 +218,7 @@ A.restock = () => biz.restockAll(); A.bizBuy = (v) => biz.buy(v); A.bizReno = (v
 A.goods = (v) => { const [id, n] = v.split('|'); biz.order(id, +n); };
 A.stock = (v) => { const [id, k] = v.split('|'); biz.stock(id, k, 999); };
 A.unstock = (v) => { const [id, k] = v.split('|'); biz.unstock(id, k); };
-A.goShop = (v) => { U.close(); toWorld(); G.scene.world.goPlace('shop', v); };
+A.goShop = (v) => { U.close(); if (G.S.player.scene !== 'city') G.scene.goCity(true); G.scene.city.goShop(v); };
 
 const E = G.sys.staff;
 P.staff = {
@@ -266,8 +267,9 @@ P.orders = {
 };
 A.deliver = (v) => {
   const o = G.S.orders.find((q) => q.id === +v); if (!o) return;
-  U.close(); toWorld();
+  U.close();
   const n = G.scene.world.npc(o.npc);
+  if (n.city) { if (G.S.player.scene !== 'city') G.scene.goCity(true); } else toWorld();
   n.talking = 30; n.path = [];
   G.scene.hero.task({ x: n.x + 0.9, y: n.y + 0.3, fn: () => G.scene.world.talk(n) }, true);
 };
@@ -297,7 +299,7 @@ P.stats = {
   },
 };
 
-/* ---------- character, map, menu, settings ---------- */
+/* ---------- character, menu, settings ---------- */
 const look = () => G.S.player.look;
 P.character = {
   title: ['My character', 'شخصيتي'],
@@ -307,43 +309,21 @@ P.character = {
     const ch = (key, entries) => `<div class="chiprow">${entries.map(([val, n]) => `<button class="chip ${String(l[key]) === String(val) ? 'on' : ''}" data-a="look" data-v="${key}|${val}">${N(n)}</button>`).join('')}</div>`;
     return `<div class="preview"><canvas id="avatar" width="300" height="220"></canvas><input id="pname" maxlength="14" value="${G.S.player.name.replace(/[&<>"']/g, '')}" aria-label="name"></div>
       <h3>${tr('Skin', 'البشرة')}</h3>${sw('skin', A2.SKINS)}<h3>${tr('Hairstyle', 'القصة')}</h3>${ch('hair', A2.HAIRSTYLES.map((n, i) => [i, n]))}
-      <h3>${tr('Hair color', 'لون الشعر')}</h3>${sw('hc', A2.HAIRS)}<h3>${tr('Outfit', 'اللبس')}</h3>${ch('outfit', Object.entries(A2.OUTFITS))}
+      <h3>${tr('Hair color', 'لون الشعر')}</h3>${sw('hc', A2.HAIRS)}<h3>${tr('Beard', 'اللحية')}</h3>${ch('beard', Object.entries(A2.BEARDS))}<h3>${tr('Outfit', 'اللبس')}</h3>${ch('outfit', Object.entries(A2.OUTFITS))}
       <h3>${tr('Top color', 'لون العلوي')}</h3>${sw('shirt', A2.SHIRTS)}<h3>${tr('Pants', 'البنطلون')}</h3>${sw('pants', A2.PANTS)}<h3>${tr('Accessory', 'الإكسسوار')}</h3>${ch('acc', Object.entries(A2.ACCS))}`;
   },
   after(body) {
     const c = body.querySelector('#avatar').getContext('2d');
-    c.scale(3, 3); G.art.person(c, 30, 68, look(), { t: 1 }); G.art.person(c, 72, 68, look(), { t: 1, back: true });
+    c.scale(3, 3); G.art.person(c, 30, 70, look(), { t: 1 }); G.art.person(c, 72, 70, look(), { t: 1, back: true });
     body.querySelector('#pname').onchange = (e) => { G.S.player.name = e.target.value.replace(/[<>&"']/g, '').trim() || 'MJ'; };
   },
 };
 A.look = (v) => { const [k, val] = v.split('|'); look()[k] = ['skin', 'hair', 'hc'].includes(k) ? +val : val; };
 
-P.map = {
-  title: ['Map', 'الخريطة'],
-  render() {
-    const places = [['house', '', '🏠', ['My house', 'بيتي']], ['stall', '', '🧺', ['Market', 'السوق']], ['warehouse', '', '📦', ['Warehouse', 'المستودع']], ['bench', '', '🪚', ['Workbench', 'النجارة']], ['gh', '', '🪴', ['Greenhouse', 'المحمية']], ['coop', '', '🐔', ['Coop', 'القن']], ['barn', '', '🐄', ['Barn', 'الحظيرة']], ['apiary', '', '🐝', ['Apiary', 'المنحل']], ['mail', '', '📮', ['Mailbox', 'البريد']],
-      ...Object.entries(D.SHOPS).map(([id, d]) => ['shop', id, d.icon, d.n])];
-    return `<canvas id="mini" width="520" height="400"></canvas><p class="hint">${tr('Pick a place to walk there.', 'اختر مكان وتمشي له.')}</p><div class="grid">${places.map(([k, id, i, n]) => `<button class="tile seed" data-a="travel" data-v="${k}|${id}"><span>${i}</span><b>${N(n)}</b></button>`).join('')}</div>`;
-  },
-  after(body) {
-    const c = body.querySelector('#mini').getContext('2d'), W = G.scene.world, s = 10, m = W.mapInfo;
-    for (let x = 0; x < W.W; x++) for (let y = 0; y < W.H; y++) {
-      c.fillStyle = m.isRoad(x, y) ? '#77737a' : m.isPond(x, y) ? '#5fb0c9' : G.sys.farm.parcelAt(x, y) >= 0 ? (G.sys.farm.owned(x, y) ? '#a97c52' : '#7a9a55') : m.isPath(x, y) ? '#d8bd8c' : '#8cc463';
-      c.fillRect(x * s, y * s, s, s);
-    }
-    const box = (x, y, w, h, col, label) => { c.fillStyle = col; c.fillRect(x * s, y * s, w * s, h * s); c.font = '18px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(label, (x + w / 2) * s, (y + h / 2) * s); };
-    box(7, 15, 6, 4, '#c25b47', '🏠'); box(14, 15, 4, 3, '#a8dcd2', '🪴'); box(1, 14, 3, 3, '#b98d62', '📦'); box(20, 3, 3, 3, '#b5463a', '🐄'); box(20, 9, 3, 2, '#d98d55', '🐔');
-    for (const [id, [x, y]] of Object.entries(W.SHOP_AT)) box(x, y, 4, 3, G.S.shops[id].reno ? D.SHOPS[id].color : '#b0a595', D.SHOPS[id].icon);
-    const h = G.S.player.scene === 'room' ? [10, 19] : [G.scene.hero.x, G.scene.hero.y];
-    c.fillStyle = '#ff2d55'; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(h[0] * s, h[1] * s, 7, 0, 7); c.fill(); c.stroke();
-  },
-};
-A.travel = (v) => { const [k, id] = v.split('|'); U.close(); toWorld(); G.scene.world.goPlace(k, id || undefined); };
-
 P.menu = {
   title: ['Menu', 'القائمة'],
   render() {
-    return `<div class="grid">${[['character', '🧔', ['My character', 'شخصيتي']], ['home', '🎨', ['House design', 'تصميم البيت']], ['cook', '🍳', ['Cooking', 'الطبخ']], ['craft', '🪚', ['Crafting', 'الصناعة']], ['orders', '📦', ['Orders', 'الطلبات']], ['staff', '👥', ['Employees', 'الموظفين']], ['bank', '🏦', ['Bank & reports', 'البنك']], ['stats', '📊', ['Stats', 'الإحصائيات']], ['map', '🗺️', ['Map', 'الخريطة']], ['settings', '⚙️', ['Settings', 'الإعدادات']]].map(([k, i, n]) => `<button class="tile seed" data-a="openPanel" data-v="${k}"><span>${i}</span><b>${N(n)}</b></button>`).join('')}</div>`;
+    return `<div class="grid">${[['farm', '🌾', ['Farm', 'المزرعة']], ['cook', '🍳', ['Cooking', 'الطبخ']], ['shop', '🛒', ['Shopping', 'التسوق']], ['business', '🏪', ['Business', 'المشاريع']], ['character', '🧔', ['My character', 'شخصيتي']], ['home', '🎨', ['House design', 'تصميم البيت']], ['craft', '🪚', ['Crafting', 'الصناعة']], ['orders', '📦', ['Orders', 'الطلبات']], ['staff', '👥', ['Employees', 'الموظفين']], ['bank', '🏦', ['Bank & reports', 'البنك']], ['stats', '📊', ['Stats', 'الإحصائيات']], ['settings', '⚙️', ['Settings', 'الإعدادات']]].map(([k, i, n]) => `<button class="tile seed" data-a="openPanel" data-v="${k}"><span>${i}</span><b>${N(n)}</b></button>`).join('')}</div>`;
   },
 };
 P.settings = {
@@ -353,7 +333,7 @@ P.settings = {
     return `<div class="bigbtns">${btn(G.lang === 'ar' ? 'English' : 'العربية', 'lang')}${btn(`${s.sound ? '🔊' : '🔇'} ${tr('Sound', 'الأصوات')}`, 'sound', '', { cls: s.sound ? '' : 'ghost' })}${btn(`🎵 ${tr('Music', 'الموسيقى')}`, 'music', '', { cls: s.music ? '' : 'ghost' })}${btn(`💾 ${tr('Save now', 'احفظ الحين')}`, 'saveNow')}</div>
       <h3>${tr('Backup', 'نسخة احتياطية')}</h3><p class="hint">${tr('The game saves by itself on this device. Export a code to move your estate elsewhere.', 'اللعبة تحفظ تلقائياً على هالجهاز. صدّر الكود لو تبي تنقل مزرعتك لجهاز ثاني.')}</p>
       <textarea id="savebox" rows="4" placeholder="${tr('Save code', 'كود الحفظ')}"></textarea><div class="bigbtns">${btn(tr('Export', 'تصدير'), 'export', '', { cls: 'ghost' })}${btn(tr('Load this code', 'حمّل الكود'), 'import', '', { cls: 'ghost' })}</div>
-      <h3>${tr('How to play', 'طريقة اللعب')}</h3><p class="hint">${tr('Tap to walk and use things. Tap soil to plough, plant and water. Drag to look around, pinch or scroll to zoom. Keyboard: WASD or arrows to walk, E to use, Esc to close. Sleep in your bed to skip to morning.', 'اضغط عشان تمشي وتستخدم الأشياء. اضغط على التربة للحرث والزرع والسقي. اسحب عشان تطالع حولك، وكبّر بإصبعين أو عجلة الماوس. الكيبورد: WASD أو الأسهم للمشي، E للاستخدام، Esc للإغلاق. نم في سريرك عشان تنتقل للصبح.')}</p>
+      <h3>${tr('How to play', 'طريقة اللعب')}</h3><p class="hint">${tr('Tap the floor to walk. Tap furniture to use, move or restyle it. Tap soil to choose a seed, then drag across plots. Drag to look around, pinch or scroll to zoom. Sleep in your bed to skip to morning.', 'اضغط على الأرض عشان تمشي. اضغط على أي أثاث عشان تستخدمه أو تحركه أو تغير شكله. اضغط على التربة واختر البذرة ثم اسحب فوق الأحواض. اسحب عشان تطالع حولك وكبّر بإصبعين. نم في سريرك عشان تنتقل للصبح.')}</p>
       <div class="bigbtns">${btn(tr('Start over', 'ابدأ من جديد'), 'reset', '', { cls: 'danger' })}</div>`;
   },
 };

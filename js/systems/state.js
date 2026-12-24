@@ -9,18 +9,18 @@ G.newState = () => {
   const wl = (id, wall, pos) => ({ u: u++, id, wall, pos, s: 'classic', q: 1 });
   const rooms = {};
   for (const [id, def] of Object.entries(D.ROOMS)) rooms[id] = room(def.start);
-  rooms.living.items = [it('sofa', 3, 1), it('ctable', 3, 3), it('plant', 7, 0), wl('window', 'R', 3)];
-  rooms.kitchen.items = [it('stove', 1, 0), it('counter', 2, 0), it('sink', 3, 0), it('fridge', 4, 0), wl('window', 'L', 2)];
-  rooms.bedroom.items = [it('bed', 2, 0), it('nightstand', 4, 0), wl('window', 'L', 3)];
-  rooms.bathroom.items = [it('basin', 0, 2, 1), it('toilet', 3, 0)];
+  rooms.living.items = [it('rug', 2, 1), it('sofa', 3, 0), it('ctable', 3, 2), it('tv', 0, 1, 1), it('plant', 0, 0), it('floorlamp', 5, 0), it('armchair', 1, 3), wl('window', 'L', 3), wl('painting', 'R', 3)];
+  rooms.kitchen.items = [it('stove', 1, 0), it('counter', 2, 0), it('sink', 3, 0), it('fridge', 0, 0), it('table', 1, 2), it('chair', 1, 3, 2), wl('window', 'R', 1), wl('clock', 'R', 3)];
+  rooms.bedroom.items = [it('bed', 0, 0), it('nightstand', 2, 0), it('wardrobe', 3, 0), it('rug', 1, 2), it('plant', 0, 4), wl('window', 'L', 1), wl('window', 'R', 0)];
+  rooms.bathroom.items = [it('bathtub', 0, 0, 1), it('toilet', 3, 0), it('basin', 3, 1), it('plant', 0, 4), wl('window', 'R', 0)];
 
   const shops = {};
   for (const id in D.SHOPS) shops[id] = { owned: false, reno: false, lv: 1, rep: 20, stock: {}, goods: 0, rev: 0, sold: 0, last: 0 };
 
   const S = {
-    v: 1, money: 500, bank: 0, xp: 0, level: 1, day: 1, min: 7 * 60, weather: 'sun', tomorrow: 'sun', event: -1,
+    v: 1, layout: 2, seeds: { wheat: 8, carrot: 6, lettuce: 4, corn: 4, tomato: 3, potato: 3 }, money: 500, bank: 0, xp: 0, level: 1, day: 1, min: 7 * 60, weather: 'sun', tomorrow: 'sun', event: -1,
     nextU: 100, inv: { wood: 6, fiber: 3, fertilizer: 3 }, bagLv: 0,
-    player: { name: 'MJ', look: { skin: 2, hair: 1, hc: 0, shirt: '#3f7fb5', pants: '#35405a', outfit: 'tee', acc: 'none' }, x: 10.5, y: 20.4, scene: 'world', room: 'living' },
+    player: { name: 'MJ', look: { skin: 2, hair: 1, hc: 0, shirt: '#3f7fb5', pants: '#35405a', outfit: 'tee', acc: 'none' }, x: 15.5, y: 26.5, scene: 'world', room: 'living' },
     farm: { parcels: [0], plots: {}, obs: {}, seed: 'lettuce', premium: false, gh: { built: false, slots: Array(12).fill(null) } },
     pens: { coop: { lv: 0, animals: [] }, barn: { lv: 0, animals: [] }, apiary: { lv: 0, animals: [] } },
     home: { rooms, store: [], pro: false },
@@ -34,10 +34,15 @@ G.newState = () => {
   D.PARCELS.forEach((p, i) => {
     const [px, py, w, h] = p.rect;
     for (let x = px; x < px + w; x++) for (let y = py; y < py + h; y++) {
-      const hit = i === 0 ? (x === 12 && y < 10) || (x === 8 && y === 8) : rnd() < 0.34;
+      const hit = i === 0 ? (x === 18 && y > 12) : rnd() < 0.3;
       if (hit) S.farm.obs[`${x},${y}`] = kinds[Math.floor(rnd() * kinds.length)];
     }
   });
+  /* a field already at work, so there is something to harvest and watch grow */
+  const sow = (x, y, c, k, w = true) => { const h = D.CROPS[c].hours; S.farm.plots[`${x},${y}`] = { t: 1, c, p: h * k, w, f: false, pr: false, ready: k >= 1, hours: h }; };
+  for (let y = 11; y < 13; y++) { sow(13, y, 'wheat', 1); sow(14, y, 'wheat', 1); sow(15, y, 'carrot', 0.7); sow(16, y, 'lettuce', 0.45); }
+  sow(13, 13, 'corn', 0.82); sow(14, 13, 'tomato', 1); sow(15, 13, 'potato', 0.2, false); sow(16, 13, 'carrot', 0.05, false);
+  for (const k of ['17,11', '17,12', '13,14', '14,14']) S.farm.plots[k] = { t: 1 };
   return S;
 };
 

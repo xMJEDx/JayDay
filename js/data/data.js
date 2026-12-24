@@ -13,9 +13,9 @@ D.CROPS = {
   carrot:     { seed: 12, hours: 8,  yield: 1, level: 1, seasons: [0, 2, 3], color: '#f08a2c' },
   tomato:     { seed: 22, hours: 10, yield: 1, level: 1, seasons: [0, 1, 2], regrow: 7, color: '#e2463b' },
   potato:     { seed: 15, hours: 12, yield: 2, level: 1, seasons: [0, 2, 3], color: '#c99c63' },
-  wheat:      { seed: 8,  hours: 9,  yield: 2, level: 2, seasons: [0, 1, 2, 3], color: '#e6bd4f' },
+  wheat:      { seed: 8,  hours: 9,  yield: 2, level: 1, seasons: [0, 1, 2, 3], color: '#e6bd4f' },
   strawberry: { seed: 45, hours: 16, yield: 2, level: 2, seasons: [0, 3], regrow: 10, color: '#ee3f62' },
-  corn:       { seed: 28, hours: 16, yield: 2, level: 2, seasons: [1, 2], regrow: 10, color: '#f5cf3d' },
+  corn:       { seed: 28, hours: 16, yield: 2, level: 1, seasons: [0, 1, 2], regrow: 10, color: '#f5cf3d' },
   sunflower:  { seed: 22, hours: 14, yield: 1, level: 3, seasons: [0, 1], color: '#ffc928' },
   pumpkin:    { seed: 50, hours: 32, yield: 1, level: 3, seasons: [2, 3], color: '#ee8424' },
   watermelon: { seed: 60, hours: 36, yield: 1, level: 3, seasons: [0, 1], color: '#3f9b4f' },
@@ -128,13 +128,13 @@ D.PENS = {
   apiary: { n: ['Apiary', 'المنحل'], build: 900, level: 4, cap: [3, 6], up: 1500 },
 };
 
-/* land parcels: [x, y, w, h] in world tiles */
+/* land parcels: [x, y, w, h] in property tiles, all behind the house */
 D.PARCELS = [
-  { rect: [8, 8, 5, 4], cost: 0, level: 1 },
-  { rect: [13, 8, 6, 4], cost: 500, level: 2 },
-  { rect: [2, 8, 6, 4], cost: 1200, level: 4 },
-  { rect: [8, 3, 11, 4], cost: 2800, level: 6 },
-  { rect: [2, 3, 6, 4], cost: 4500, level: 8 },
+  { rect: [13, 11, 6, 4], cost: 0, level: 1 },
+  { rect: [20, 11, 6, 4], cost: 500, level: 2 },
+  { rect: [13, 6, 6, 4], cost: 1200, level: 4 },
+  { rect: [13, 1, 11, 4], cost: 2800, level: 6 },
+  { rect: [20, 6, 6, 4], cost: 4500, level: 8 },
 ];
 
 D.VEHICLES = {
@@ -231,25 +231,42 @@ D.FLOORS = [
   { n: ['Soft carpet', 'موكيت'], c: '#9aa7c4', c2: '#8d9ab8', p: 'plain', cost: 380 },
   { n: ['Marble', 'رخام'], c: '#e9e6e2', c2: '#bfb8b0', p: 'marble', cost: 1600 },
 ];
-const RM = (n, size, cost, level, start) => ({ n, size, cost, level, start: !!start });
+/* one house: every room has a fixed place [x, y] on the floor plan and a size [w, d] */
+const RM = (n, at, size, cost, level, start) => ({ n, at, size, cost, level, start: !!start });
 D.ROOMS = {
-  living: RM(['Living room', 'الصالة'], 8, 350, 1, true), kitchen: RM(['Kitchen', 'المطبخ'], 7, 450, 1, true),
-  bedroom: RM(['Bedroom', 'غرفة النوم'], 7, 300, 1, true), bathroom: RM(['Bathroom', 'الحمام'], 5, 250, 1, true),
-  dining: RM(['Dining room', 'غرفة الطعام'], 7, 1200, 3), office: RM(['Office', 'المكتب'], 7, 1800, 4),
-  storage: RM(['Storage room', 'المستودع الداخلي'], 6, 1000, 3), gaming: RM(['Gaming room', 'غرفة الألعاب'], 7, 3000, 5),
-  master: RM(['Master suite', 'الجناح الملكي'], 9, 9000, 7), majlis: RM(['Majlis', 'المجلس'], 9, 5000, 6),
-  sunroom: RM(['Sunroom', 'الجلسة الزجاجية'], 7, 7000, 8),
+  bedroom: RM(['Bedroom', 'غرفة النوم'], [0, 0], [5, 5], 300, 1, true),
+  kitchen: RM(['Kitchen', 'المطبخ'], [5, 0], [5, 5], 450, 1, true),
+  living: RM(['Living room', 'الصالة'], [0, 5], [6, 5], 350, 1, true),
+  bathroom: RM(['Bathroom', 'الحمام'], [6, 5], [4, 5], 250, 1, true),
+  dining: RM(['Dining room', 'غرفة الطعام'], [10, 0], [5, 5], 1200, 3),
+  storage: RM(['Storage room', 'المستودع الداخلي'], [15, 0], [4, 5], 1000, 3),
+  office: RM(['Office', 'المكتب'], [10, 5], [5, 5], 1800, 4),
+  gaming: RM(['Gaming room', 'غرفة الألعاب'], [15, 5], [5, 5], 3000, 5),
+  majlis: RM(['Majlis', 'المجلس'], [0, 10], [6, 5], 5000, 6),
+  master: RM(['Master suite', 'الجناح الملكي'], [6, 10], [7, 5], 9000, 7),
+  sunroom: RM(['Sunroom', 'الجلسة الزجاجية'], [13, 10], [5, 5], 7000, 8),
+};
+
+/* a newly built room arrives with a few basics so the house never shows bare floors: [id, x, y] or [id, wall, pos] */
+D.STARTER = {
+  dining: [['dtable', 1, 1], ['chair', 1, 3], ['chair', 3, 3], ['plant', 0, 0], ['window', 'R', 1]],
+  storage: [['box', 0, 0], ['box', 1, 0], ['box', 3, 4], ['shelf', 'R', 1]],
+  office: [['bookshelf', 0, 0], ['desk', 2, 1], ['chair', 2, 2], ['plant', 4, 0], ['clock', 'R', 1]],
+  gaming: [['rug', 1, 1], ['console', 1, 0], ['arcade', 4, 0], ['armchair', 2, 3]],
+  majlis: [['rug', 1, 1], ['majlis', 0, 0], ['majlis', 3, 0], ['ctable', 2, 2], ['dallah', 5, 4]],
+  master: [['bigrug', 1, 1], ['dbed', 0, 0], ['nightstand', 3, 0], ['wardrobe', 5, 0], ['bigplant', 6, 4]],
+  sunroom: [['rug', 1, 1], ['armchair', 1, 1], ['ctable', 2, 2], ['bigplant', 4, 0], ['plant', 0, 4]],
 };
 
 D.NPCS = [
-  { id: 'abu', n: ['Abu Fahad', 'أبو فهد'], role: ['Neighbour', 'جارنا'], home: [6, 29], look: { skin: 1, hair: 0, hc: 0, shirt: '#f4f1ea', pants: '#f4f1ea', outfit: 'thobe', acc: 'shemagh' }, lines: [['Morning neighbour! That old house has good bones.', 'صباح الخير يا جار! هالبيت القديم أساسه زين.'], ['Water before you sleep and the crops will thank you.', 'اسقِ زرعك قبل لا تنام وبيشكرك.'], ['My father grew dates right here.', 'أبوي كان يزرع تمر في هالحارة.']] },
-  { id: 'noura', n: ['Noura', 'نورة'], role: ['Florist', 'بائعة الورد'], home: [34, 24], look: { skin: 1, hair: 3, hc: 1, shirt: '#d9808c', pants: '#54465a', outfit: 'hoodie', acc: 'none' }, lines: [['Sunflowers sell beautifully in spring.', 'دوار الشمس يمشي بقوة في الربيع.'], ['A rainy day saves you all the watering!', 'يوم المطر يكفيك السقي!']] },
-  { id: 'salem', n: ['Salem', 'سالم'], role: ['Farmer', 'مزارع'], home: [22, 14], look: { skin: 2, hair: 1, hc: 0, shirt: '#6f8f4e', pants: '#6b5437', outfit: 'tee', acc: 'cap' }, lines: [['Fertilizer means faster crops and better quality.', 'السماد يسرّع الزرع ويرفع جودته.'], ['Craft a sprinkler and forget the watering can.', 'سوّ رشاش وارتاح من السقي.'], ['Pet your animals daily. Happy animals give gold produce.', 'دلّع حيواناتك كل يوم، المبسوطة تعطيك إنتاج ذهبي.']] },
-  { id: 'huda', n: ['Chef Huda', 'الشيف هدى'], role: ['Friend', 'صديقة'], home: [30, 37], look: { skin: 0, hair: 4, hc: 2, shirt: '#ffffff', pants: '#3f3f46', outfit: 'jacket', acc: 'glasses' }, lines: [['Better ingredients, better price. Always.', 'المكونات الأحسن تعني سعر أحسن، دايماً.'], ['A pro kitchen cooks much faster.', 'المطبخ الاحترافي أسرع بكثير.']] },
-  { id: 'majed', n: ['Majed', 'ماجد'], role: ['Delivery rider', 'مندوب'], home: [44, 24], look: { skin: 2, hair: 2, hc: 0, shirt: '#e8913a', pants: '#2f3b52', outfit: 'jacket', acc: 'cap' }, lines: [['Check the orders board, people pay extra for delivery.', 'شيّك على الطلبات، الناس تدفع زيادة للتوصيل.'], ['A scooter would cut your trips in half.', 'السكوتر يقصّر عليك المشوار للنص.']] },
-  { id: 'reem', n: ['Reem', 'ريم'], role: ['Customer', 'زبونة'], home: [15, 30], look: { skin: 1, hair: 3, hc: 3, shirt: '#7c6bb0', pants: '#35405a', outfit: 'tee', acc: 'headphones' }, lines: [['I would queue for good strawberry cake.', 'أوقف طابور عشان كيكة فراولة زينة.'], ['Your place is looking lovely!', 'ما شاء الله، مكانك صاير يفتح النفس!']] },
-  { id: 'omar', n: ['Omar', 'عمر'], role: ['Shopkeeper', 'راعي الدكان'], home: [28, 24], look: { skin: 0, hair: 2, hc: 1, shirt: '#3e8f8a', pants: '#4a4036', outfit: 'tee', acc: 'glasses' }, lines: [['Reputation is everything: never let a shelf run empty.', 'السمعة أهم شي: لا تخلي الرف فاضي.'], ['A manager reorders goods for you.', 'المدير يطلب البضاعة بدالك.']] },
-  { id: 'khalid', n: ['Khalid', 'خالد'], role: ['Old friend', 'خويّك القديم'], home: [4, 24], look: { skin: 2, hair: 0, hc: 0, shirt: '#2f3b52', pants: '#8a8f99', outfit: 'hoodie', acc: 'none' }, lines: [['From one tiny farm to an empire? I believe it.', 'من مزرعة صغيرة لإمبراطورية؟ أنا مصدقك.'], ['Do not forget to sleep, boss.', 'لا تنسى تنام يا معزّب.']] },
+  { id: 'abu', n: ['Abu Fahad', 'أبو فهد'], role: ['Neighbour', 'جارنا'], home: [27, 35], look: { skin: 1, hair: 0, hc: 0, shirt: '#f4f1ea', pants: '#f4f1ea', outfit: 'thobe', acc: 'shemagh' }, lines: [['Morning neighbour! That old house has good bones.', 'صباح الخير يا جار! هالبيت القديم أساسه زين.'], ['Water before you sleep and the crops will thank you.', 'اسقِ زرعك قبل لا تنام وبيشكرك.'], ['My father grew dates right here.', 'أبوي كان يزرع تمر في هالحارة.']] },
+  { id: 'noura', n: ['Noura', 'نورة'], role: ['Florist', 'بائعة الورد'], home: [9, 10], city: true, look: { skin: 1, hair: 3, hc: 1, shirt: '#d9808c', pants: '#54465a', outfit: 'hoodie', acc: 'none' }, lines: [['Sunflowers sell beautifully in spring.', 'دوار الشمس يمشي بقوة في الربيع.'], ['A rainy day saves you all the watering!', 'يوم المطر يكفيك السقي!']] },
+  { id: 'salem', n: ['Salem', 'سالم'], role: ['Farmer', 'مزارع'], home: [9, 26], look: { skin: 2, hair: 1, hc: 0, shirt: '#6f8f4e', pants: '#6b5437', outfit: 'tee', acc: 'cap' }, lines: [['Fertilizer means faster crops and better quality.', 'السماد يسرّع الزرع ويرفع جودته.'], ['Craft a sprinkler and forget the watering can.', 'سوّ رشاش وارتاح من السقي.'], ['Pet your animals daily. Happy animals give gold produce.', 'دلّع حيواناتك كل يوم، المبسوطة تعطيك إنتاج ذهبي.']] },
+  { id: 'huda', n: ['Chef Huda', 'الشيف هدى'], role: ['Friend', 'صديقة'], home: [21, 10], city: true, look: { skin: 0, hair: 4, hc: 2, shirt: '#ffffff', pants: '#3f3f46', outfit: 'jacket', acc: 'glasses' }, lines: [['Better ingredients, better price. Always.', 'المكونات الأحسن تعني سعر أحسن، دايماً.'], ['A pro kitchen cooks much faster.', 'المطبخ الاحترافي أسرع بكثير.']] },
+  { id: 'majed', n: ['Majed', 'ماجد'], role: ['Delivery rider', 'مندوب'], home: [13, 20], city: true, look: { skin: 2, hair: 2, hc: 0, shirt: '#e8913a', pants: '#2f3b52', outfit: 'jacket', acc: 'cap' }, lines: [['Check the orders board, people pay extra for delivery.', 'شيّك على الطلبات، الناس تدفع زيادة للتوصيل.'], ['A scooter would cut your trips in half.', 'السكوتر يقصّر عليك المشوار للنص.']] },
+  { id: 'reem', n: ['Reem', 'ريم'], role: ['Customer', 'زبونة'], home: [7, 15], city: true, look: { skin: 1, hair: 3, hc: 3, shirt: '#7c6bb0', pants: '#35405a', outfit: 'tee', acc: 'headphones' }, lines: [['I would queue for good strawberry cake.', 'أوقف طابور عشان كيكة فراولة زينة.'], ['Your place is looking lovely!', 'ما شاء الله، مكانك صاير يفتح النفس!']] },
+  { id: 'omar', n: ['Omar', 'عمر'], role: ['Shopkeeper', 'راعي الدكان'], home: [18, 20], city: true, look: { skin: 0, hair: 2, hc: 1, shirt: '#3e8f8a', pants: '#4a4036', outfit: 'tee', acc: 'glasses' }, lines: [['Reputation is everything: never let a shelf run empty.', 'السمعة أهم شي: لا تخلي الرف فاضي.'], ['A manager reorders goods for you.', 'المدير يطلب البضاعة بدالك.']] },
+  { id: 'khalid', n: ['Khalid', 'خالد'], role: ['Old friend', 'خويّك القديم'], home: [18, 13], city: true, look: { skin: 2, hair: 0, hc: 0, shirt: '#2f3b52', pants: '#8a8f99', outfit: 'hoodie', acc: 'none' }, lines: [['From one tiny farm to an empire? I believe it.', 'من مزرعة صغيرة لإمبراطورية؟ أنا مصدقك.'], ['Do not forget to sleep, boss.', 'لا تنسى تنام يا معزّب.']] },
 ];
 
 /* quests: [id, level, stat, goal, coins, xp, en, ar] */

@@ -22,24 +22,22 @@
   <button class="pill gear" data-a="openPanel" data-v="settings" aria-label="Settings">⚙️</button>
   <button id="h-quest" data-a="openPanel" data-v="quests"></button>
 </header>
-<div id="fabs">
-  <button data-a="openPanel" data-v="map" aria-label="Map">🗺️</button>
-  <button id="f-home" aria-label="House">🏠</button>
+<div id="views">
+  <button data-a="view" data-v="house" aria-label="House">🏠</button>
+  <button data-a="view" data-v="farm" aria-label="Farm">🌾</button>
 </div>
 <div id="toasts"></div>
+<div id="wheel" hidden></div>
 <div id="bottom">
   <div id="dialog" hidden></div>
-  <div id="designbar" hidden></div>
-  <div id="context" hidden></div>
-  <nav>
-    <button data-a="openPanel" data-v="bag"><span>🎒</span><small data-en="Bag" data-ar="المخزن">Bag</small></button>
-    <button data-a="openPanel" data-v="farm"><span>🌱</span><small data-en="Farm" data-ar="المزرعة">Farm</small></button>
-    <button data-a="openPanel" data-v="cook"><span>🍳</span><small data-en="Cook" data-ar="الطبخ">Cook</small><i id="c-badge"></i></button>
-    <button data-a="openPanel" data-v="shop"><span>🛒</span><small data-en="Shop" data-ar="التسوق">Shop</small></button>
-    <button data-a="openPanel" data-v="business"><span>🏪</span><small data-en="Business" data-ar="المشاريع">Business</small></button>
-    <button data-a="openPanel" data-v="quests"><span>📜</span><small data-en="Tasks" data-ar="المهام">Tasks</small><i id="n-badge"></i></button>
-    <button data-a="openPanel" data-v="menu"><span>☰</span><small data-en="More" data-ar="المزيد">More</small></button>
-  </nav>
+  <div id="tray" hidden></div>
+  <div id="dock">
+    <button class="round" id="b-bag" data-a="openPanel" data-v="bag"><span>🎒</span><small data-en="Barn" data-ar="المخزن">Barn</small></button>
+    <button class="round" data-a="openPanel" data-v="quests"><span>📜</span><small data-en="Tasks" data-ar="المهام">Tasks</small><i id="n-badge"></i></button>
+    <button class="round" id="b-decor" data-a="design"><span>🛋️</span><small data-en="Decorate" data-ar="تأثيث">Decorate</small></button>
+    <button class="round" data-a="openPanel" data-v="menu"><span>☰</span><small data-en="More" data-ar="المزيد">More</small><i id="c-badge"></i></button>
+    <button class="city" id="b-city" data-a="city"><span>🏙️</span><b>City</b></button>
+  </div>
 </div>
 
 <div id="sheet" hidden>
@@ -67,14 +65,17 @@
 <script src="js/art/iso.js"></script>
 <script src="js/art/models.js"></script>
 <script src="js/art/actors.js"></script>
+<script src="js/art/nature.js"></script>
+<script src="js/art/crops.js"></script>
 <script src="js/systems/state.js"></script>
 <script src="js/systems/farm.js"></script>
 <script src="js/systems/home.js"></script>
 <script src="js/systems/biz.js"></script>
 <script src="js/systems/time.js"></script>
 <script src="js/scenes/hero.js"></script>
+<script src="js/scenes/house.js"></script>
 <script src="js/scenes/world.js"></script>
-<script src="js/scenes/interior.js"></script>
+<script src="js/scenes/city.js"></script>
 <script src="js/ui/ui.js"></script>
 <script src="js/ui/panels.js"></script>
 <script src="js/main.js"></script>

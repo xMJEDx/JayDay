@@ -10,6 +10,13 @@ F.wet = () => G.S.weather === 'rain';
 F.sprinkled = (x, y) => { for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (G.S.farm.plots[key(x + dx, y + dy)]?.spr) return true; return false; };
 F.seedCost = (c) => D.CROPS[c].seed * (G.S.farm.premium ? 2 : 1);
 F.plantable = (c) => G.S.level >= D.CROPS[c].level && D.CROPS[c].seasons.includes(F.season());
+F.seeds = (c) => G.S.seeds[c] || 0;
+/* use a seed from the pouch first, otherwise buy one on the spot */
+F.takeSeed = (c) => {
+  if (!G.S.farm.premium && F.seeds(c) > 0) { G.S.seeds[c]--; return true; }
+  return G.spend('seeds', F.seedCost(c));
+};
+F.buySeeds = (c, n) => { if (G.S.level < D.CROPS[c].level || !G.spend('seeds', D.CROPS[c].seed * n)) return false; G.S.seeds[c] = F.seeds(c) + n; G.sfx('coin'); return true; };
 
 F.quality = (p) => {
   const bonus = (p.f ? 0.3 : 0) + (p.pr ? 0.3 : 0), r = Math.random();
@@ -45,7 +52,7 @@ F.act = (x, y, mode, quiet) => {
   else if (a === 'plant') {
     const c = S.farm.seed, def = D.CROPS[c];
     if (!F.plantable(c)) { say('That seed is out of season or locked. Pick another.', 'هالبذرة مو موسمها أو مقفلة. اختر غيرها.', 'bad'); return false; }
-    if (!G.spend('seeds', F.seedCost(c))) return false;
+    if (!F.takeSeed(c)) return false;
     Object.assign(p, { c, p: 0, w: F.wet() || F.sprinkled(x, y), f: false, pr: S.farm.premium, ready: false, hours: def.hours });
     G.stat('planted'); G.sys.progress.xp(1); G.sfx('plant');
   } else if (a === 'water') { p.w = true; G.stat('watered'); G.sfx('water'); }
@@ -124,8 +131,8 @@ F.ghPlant = () => {
   const g = G.S.farm.gh, c = G.S.farm.seed;
   if (G.S.level < D.CROPS[c].level) return;
   g.slots.forEach((s, i) => {
-    if (s || G.S.money < F.seedCost(c)) return;
-    G.spend('seeds', F.seedCost(c));
+    if (s || (F.seeds(c) < 1 && G.S.money < F.seedCost(c))) return;
+    F.takeSeed(c);
     g.slots[i] = { c, p: 0, f: false, pr: G.S.farm.premium, ready: false, hours: D.CROPS[c].hours };
     G.stat('planted');
   });

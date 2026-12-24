@@ -28,18 +28,21 @@ All paths are relative, so any repository name works.
 | Action | Touch / mouse | Keyboard |
 |---|---|---|
 | Walk | Tap the ground | WASD / arrows |
-| Use, farm, talk | Tap it | E or Space |
+| Furniture, crops, shops, people | Tap it | E or Space |
+| Sow or harvest many beds | Pick a tool or seed, then drag | |
+| Jump to house / farm / city | Round buttons and City button | |
 | Look around / zoom | Drag / pinch or scroll | |
-| Bag / Map / Close | Buttons | I / M / Esc |
+| Bag / Close | Buttons | I / Esc |
 | Rotate furniture (design mode) | Rotate button | R |
 
 ## What's in the game
 
+- **One property:** an open, connected house in front, the farm behind it, barns, trees, fences and a pond. The city is a separate map.
 - **Farm:** 11 crops with seasons and quality stars, fertilizer, premium seeds, sprinklers, 3 fruit trees, greenhouse, 5 land parcels.
 - **Animals:** chickens, cows, sheep, bees; feeding, petting, expandable buildings.
-- **House:** 11 rooms, 46 furniture pieces in 4 styles, quality upgrades, walls and floors, move / rotate / store / sell.
+- **House:** 11 rooms seen together with no room menus, 46 furniture pieces in 4 styles, quality upgrades, walls and floors, move / rotate / store / sell.
 - **Kitchen and workshop:** 24 dishes and drinks, 11 crafts, appliances you place at home, pro kitchen.
-- **Town:** 10 businesses with stock, suppliers, reputation, 3 levels, 5 employee roles.
+- **City:** 10 businesses with stock, suppliers, reputation, 3 levels, 5 employee roles.
 - **Life:** 8 named neighbours, delivery orders, quests, achievements, collections, day and night, weather, 4 seasons with an event each, bicycle, scooter and car.
 - **Money:** wallet, savings with daily interest, daily profit and loss, inventory value.
 
@@ -54,7 +57,7 @@ js/core/core.js       helpers, language, money ledger, save/load, sound
 js/data/data.js       all content: crops, recipes, furniture, shops, quests
 js/art/               isometric renderer and all drawings
 js/systems/           rules: inventory, farm, home, business, time, progress
-js/scenes/            walking, outdoor world, room interior
+js/scenes/            walking, property (house + farm), city
 js/ui/                HUD and panels
 js/main.js            game loop, camera, input, lighting, weather
 assets/               app icons and manifest

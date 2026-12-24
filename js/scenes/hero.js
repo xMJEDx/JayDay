@@ -3,7 +3,7 @@
 const A = G.art;
 const Hero = (G.scene.hero = { x: 10.5, y: 20.4, path: [], queue: [], act: null, actT: 0, walk: 0, moving: false, flip: false, back: false, sit: false, emote: null, keys: {}, stick: null });
 
-Hero.findPath = (sx, sy, tx, ty, W, H, blocked) => {
+Hero.findPath = (sx, sy, tx, ty, W, H, blocked, pass = () => true) => {
   sx = Math.floor(sx); sy = Math.floor(sy); tx = G.clamp(Math.floor(tx), 0, W - 1); ty = G.clamp(Math.floor(ty), 0, H - 1);
   const id = (x, y) => y * W + x, start = id(sx, sy), goal = id(tx, ty);
   if (start === goal) return [];
@@ -18,7 +18,8 @@ Hero.findPath = (sx, sy, tx, ty, W, H, blocked) => {
       if (!dx && !dy) continue;
       const nx = cx + dx, ny = cy + dy;
       if (nx < 0 || ny < 0 || nx >= W || ny >= H || blocked(nx, ny)) continue;
-      if (dx && dy && (blocked(cx + dx, cy) || blocked(cx, cy + dy))) continue;
+      if (dx && dy) { if (blocked(cx + dx, cy) || blocked(cx, cy + dy) || !pass(cx, cy, cx + dx, cy) || !pass(cx, cy, cx, cy + dy) || !pass(cx + dx, cy, nx, ny) || !pass(cx, cy + dy, nx, ny)) continue; }
+      else if (!pass(cx, cy, nx, ny)) continue;
       const n = id(nx, ny), cost = g.get(cur) + (dx && dy ? 1.414 : 1);
       if (cost < (g.get(n) ?? 1e9)) {
         g.set(n, cost); from.set(n, cur);
@@ -60,14 +61,19 @@ Hero.update = (dt, env) => {
     let gx = kx + 2 * ky, gy = 2 * ky - kx; const len = Math.hypot(gx, gy);
     gx /= len; gy /= len;
     const nx = Hero.x + gx * env.speed * dt, ny = Hero.y + gy * env.speed * dt;
-    const free = (x, y) => x >= 0.2 && y >= 0.2 && x <= env.W - 0.2 && y <= env.H - 0.2 && (!env.blocked(Math.floor(x), Math.floor(y)) || (Math.floor(x) === Math.floor(Hero.x) && Math.floor(y) === Math.floor(Hero.y)));
+    const free = (x, y) => {
+      if (x < 0.2 || y < 0.2 || x > env.W - 0.2 || y > env.H - 0.2) return false;
+      const ax = Math.floor(Hero.x), ay = Math.floor(Hero.y), bx = Math.floor(x), by = Math.floor(y);
+      if (ax === bx && ay === by) return true;
+      return !env.blocked(bx, by) && (!env.pass || env.pass(ax, ay, bx, by));
+    };
     if (free(nx, Hero.y)) Hero.x = nx;
     if (free(Hero.x, ny)) Hero.y = ny;
     Hero.face(gx, gy); Hero.moving = true;
   } else {
     if (!Hero.cur && Hero.queue.length) {
       Hero.cur = Hero.queue.shift(); Hero.sit = false; Hero.act = null; Hero.actT = 0;
-      Hero.path = env.path(Hero.cur.x, Hero.cur.y); G.scene.follow = true;
+      Hero.path = env.path(Hero.cur.x, Hero.cur.y); G.scene.follow = !Hero.cur.farm;
     }
     if (Hero.path.length) {
       const [tx, ty] = Hero.path[0], dx = tx - Hero.x, dy = ty - Hero.y, d = Math.hypot(dx, dy), step = env.speed * dt;
@@ -85,20 +91,21 @@ Hero.update = (dt, env) => {
 };
 
 Hero.draw = (c, x, y, t) => {
-  const S = G.S, v = S.vehicle && Hero.moving && S.player.scene === 'world' ? S.vehicle : null;
+  const S = G.S, v = S.vehicle && Hero.moving && !Hero.indoors ? S.vehicle : null;
   const look = S.player.look;
   if (v === 'car') A.vehicle(c, x, y, v, Hero.flip, t);
   else {
     if (v) A.vehicle(c, x, y, v, Hero.flip, t);
     A.person(c, x, y - (v ? 8 : 0), look, { flip: Hero.flip, back: Hero.back, walk: Hero.moving && !v ? Hero.walk : null, act: Hero.act, sit: Hero.sit, t });
   }
-  if (Hero.emote) A.bubble(c, x, y - 66, Hero.emote.text);
+  if (Hero.emote) A.bubble(c, x, y - 72, Hero.emote.text);
 };
 A.bubble = (c, x, y, text) => {
-  c.font = '600 12px system-ui, sans-serif';
-  const w = Math.max(26, c.measureText(text).width + 16);
+  c.font = '700 12px ui-rounded, system-ui, sans-serif';
+  const w = Math.max(28, c.measureText(text).width + 18);
+  c.fillStyle = 'rgba(50,30,15,.22)'; c.beginPath(); c.roundRect(x - w / 2, y - 20, w, 23, 11); c.fill();
   c.fillStyle = '#fffaf0'; c.strokeStyle = '#8a5f3a'; c.lineWidth = 1.5;
-  c.beginPath(); c.roundRect(x - w / 2, y - 22, w, 22, 9); c.fill(); c.stroke();
+  c.beginPath(); c.roundRect(x - w / 2, y - 23, w, 23, 11); c.fill(); c.stroke();
   c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x, y + 6); c.lineTo(x + 4, y); c.fill();
   c.fillStyle = '#4a342a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y - 11);
 };

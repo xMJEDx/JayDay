@@ -165,7 +165,7 @@ E.hourly = () => {
           if (F.act(x, y, 'smart', true)) {
             budget--;
             const now = S.farm.plots[k];
-            if (c && now && !now.c && F.plantable(c) && S.money >= F.seedCost(c)) { const keep = S.farm.seed; S.farm.seed = c; F.act(x, y, 'smart', true); F.act(x, y, 'smart', true); S.farm.seed = keep; }
+            if (c && now && !now.c && F.plantable(c) && (F.seeds(c) > 0 || S.money >= F.seedCost(c))) { const keep = S.farm.seed; S.farm.seed = c; F.act(x, y, 'smart', true); F.act(x, y, 'smart', true); S.farm.seed = keep; }
           }
         }
       }

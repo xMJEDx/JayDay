@@ -26,7 +26,7 @@ G.save = () => {
 };
 
 /* Deep-merge a loaded save over a fresh state so new fields always exist. */
-const DICTS = new Set(['inv', 'obs', 'plots', 'stats', 'done', 'ach', 'seen', 'told', 'daily', 'friends', 'stock', 'today']);
+const DICTS = new Set(['inv', 'obs', 'plots', 'stats', 'done', 'ach', 'seen', 'told', 'daily', 'friends', 'stock', 'today', 'seeds']);
 const merge = (base, over) => {
   if (Array.isArray(base) || base === null || typeof base !== 'object') return over === undefined ? base : over;
   const out = { ...base };
@@ -38,10 +38,32 @@ G.parseSave = (text) => {
     if (/<|\\u003c/i.test(text)) return null; /* saves never contain markup */
     const d = JSON.parse(text);
     if (!d || d.v !== 1 || typeof d.money !== 'number' || !d.farm || !d.home) return null;
-    return merge(G.newState(), d);
+    return G.migrate(merge(G.newState(), d), d);
   } catch { return null; }
 };
 G.load = () => { const t = G.storage.get(); return t ? G.parseSave(t) : null; };
+
+/* bring a save made on the old map onto the one-house layout */
+G.migrate = (S, raw) => {
+  const D = G.data;
+  if (raw.layout !== 2) {
+    const OLD = [[8, 8, 5, 4], [13, 8, 6, 4], [2, 8, 6, 4], [8, 3, 11, 4], [2, 3, 6, 4]];
+    const move = (dict) => {
+      const out = {};
+      for (const [k, v] of Object.entries(dict || {})) {
+        const [x, y] = k.split(',').map(Number);
+        const i = OLD.findIndex(([px, py, w, h]) => x >= px && x < px + w && y >= py && y < py + h);
+        if (i >= 0) out[`${x - OLD[i][0] + D.PARCELS[i].rect[0]},${y - OLD[i][1] + D.PARCELS[i].rect[1]}`] = v;
+      }
+      return out;
+    };
+    S.farm.plots = move(raw.farm.plots); S.farm.obs = move(raw.farm.obs);
+    S.player.x = 15.5; S.player.y = 26.5; S.layout = 2;
+  }
+  if (S.player.scene !== 'city') S.player.scene = 'world';
+  G.sys.home.sanitize(S);
+  return S;
+};
 
 /* ---------- money ledger: every coin goes through here ---------- */
 G.ledger = () => (G.S.today ||= { in: {}, out: {} });
